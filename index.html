@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Demo Organizador de Arquivos</title>
+    <script>
+      /* Aplica o tema salvo antes da pintura; sem preferência salva, escuro. */
+      try { var __t = localStorage.getItem("demo-organizador-theme"); if (__t === "light" || __t === "dark") document.documentElement.setAttribute("data-theme", __t); } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      :root, :root[data-theme="light"] {
+        --bg: #eef0f3;
+        --surface: #ffffff;
+        --surface-2: #f6f7f9;
+        --ink: #1b2331;
+        --muted: #5a6577;
+        --line: #d9dee6;
+        --accent: #2f6db3;
+        --accent-ink: #ffffff;
+        --amber: #e8a90c;
+        --amber-soft: #fdf3d7;
+        --folder: #f5b81d;
+        --folder-dark: #d99a06;
+        --ok: #1e7d46;
+        --term-bg: #141a22;
+        --term-ink: #c9d4e3;
+        --term-dim: #7d8ea6;
+        --term-green: #6fd598;
+        --term-amber: #f5c04e;
+        --chip-shadow: 0 1px 2px rgba(20, 30, 50, .08);
+        --card-shadow: 0 2px 10px rgba(20, 30, 50, .07);
+        --radius: 12px;
+      }
+      :root[data-theme="dark"] {
+          --bg: #10141b;
+          --surface: #1a212d;
+          --surface-2: #212a38;
+          --ink: #e9edf4;
+          --muted: #9aa7ba;
+          --line: #2e3949;
+          --accent: #5b9bd9;
+          --accent-ink: #0d1520;
+          --amber: #f0b41d;
+          --amber-soft: #33300f;
+          --chip-shadow: 0 1px 2px rgba(0,0,0,.35);
+          --card-shadow: 0 2px 10px rgba(0,0,0,.35);
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 56px; }
+
+      /* ---------- Cabeçalho ---------- */
+      header { margin-bottom: 22px; }
+      .demo-tag {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--amber-soft); color: var(--ink);
+        border: 1px solid var(--amber);
+        font-size: .8rem; font-weight: 600;
+        padding: 5px 12px; border-radius: 999px;
+      }
+      .demo-tag .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: none; }
+      h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); line-height: 1.15; margin: 14px 0 8px; letter-spacing: -.01em; }
+      .lead { color: var(--muted); max-width: 62ch; margin: 0; font-size: 1.02rem; }
+      .lead strong { color: var(--ink); }
+
+      /* ---------- Controles ---------- */
+      .controls {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 14px 16px;
+        box-shadow: var(--card-shadow); margin-bottom: 18px;
+      }
+      .controls .label { font-size: .85rem; font-weight: 600; color: var(--muted); }
+      .segmented {
+        display: inline-flex; background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px;
+      }
+      .segmented button {
+        border: 0; background: transparent; color: var(--muted);
+        font: inherit; font-size: .92rem; font-weight: 600;
+        padding: 8px 16px; border-radius: 7px; cursor: pointer; min-height: 40px;
+      }
+      .segmented button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--chip-shadow); }
+      .segmented button:disabled { opacity: .55; cursor: default; }
+      .mode-hint { flex-basis: 100%; font-size: .85rem; color: var(--muted); margin: 0; }
+      .btn {
+        font: inherit; font-weight: 600; font-size: .95rem;
+        border-radius: 10px; padding: 10px 20px; min-height: 44px;
+        cursor: pointer; border: 1px solid transparent;
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); }
+      .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+      .btn-primary:disabled { opacity: .55; cursor: default; }
+      .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+      .btn-ghost:hover:not(:disabled) { background: var(--surface-2); }
+      .btn-ghost:disabled { opacity: .45; cursor: default; }
+      .controls .spacer { flex: 1; }
+
+      /* ---------- Layout principal ---------- */
+      .stage { display: grid; grid-template-columns: 1fr; gap: 18px; }
+      @media (min-width: 900px) {
+        .stage { grid-template-columns: 1.15fr .85fr; align-items: start; }
+      }
+      .panel {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--card-shadow); overflow: hidden;
+      }
+      .panel-head {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 16px; border-bottom: 1px solid var(--line);
+        background: var(--surface-2);
+      }
+      .panel-head h2 { font-size: .95rem; margin: 0; font-weight: 600; }
+      .panel-head .path { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; color: var(--muted); }
+      .panel-head .count { margin-left: auto; font-size: .8rem; color: var(--muted); font-weight: 600; }
+      .traffic { display: flex; gap: 6px; }
+      .traffic span { width: 11px; height: 11px; border-radius: 50%; display: block; }
+      .traffic .r { background: #e05d4f; } .traffic .y { background: #f0b41d; } .traffic .g { background: #3fae6a; }
+
+      /* ---------- Arquivos ---------- */
+      .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; padding: 16px; min-height: 120px; }
+      .file {
+        display: flex; flex-direction: column; gap: 7px;
+        border: 1px solid var(--line); border-radius: 10px;
+        background: var(--surface); padding: 10px 11px;
+        box-shadow: var(--chip-shadow);
+      }
+      .file.moved { opacity: .32; border-style: dashed; }
+      .file .fname {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: .78rem; font-weight: 500; word-break: break-all; line-height: 1.35;
+      }
+      .file .fmeta { font-size: .72rem; color: var(--muted); }
+      .ficon { width: 30px; height: 30px; flex: none; }
+      .files-empty { grid-column: 1 / -1; text-align: center; color: var(--ok); font-weight: 600; padding: 22px 0 10px; font-size: .95rem; }
+      .files-empty small { display: block; color: var(--muted); font-weight: 400; margin-top: 4px; }
+
+      /* ---------- Pastas ---------- */
+      .folders { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 120px; }
+      .folders-empty { color: var(--muted); font-size: .9rem; text-align: center; padding: 26px 10px; border: 1.5px dashed var(--line); border-radius: 10px; }
+      .folder {
+        border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+        background: var(--surface);
+        animation: folderIn .35s ease both;
+      }
+      @keyframes folderIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      .folder-head {
+        display: flex; align-items: center; gap: 9px;
+        padding: 9px 12px; background: var(--amber-soft);
+        border-bottom: 1px solid var(--line);
+      }
+      .folder-head .fname2 { font-weight: 600; font-size: .9rem; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .folder-head .fcount {
+        margin-left: auto; font-size: .75rem; font-weight: 700;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; padding: 1px 9px;
+      }
+      .folder ul { list-style: none; margin: 0; padding: 7px 12px 10px; display: flex; flex-direction: column; gap: 3px; }
+      .folder li {
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .76rem;
+        display: flex; justify-content: space-between; gap: 10px;
+        animation: folderIn .25s ease both;
+      }
+      .folder li .sz { color: var(--muted); flex: none; }
+
+      /* ---------- Terminal ---------- */
+      .terminal-panel { margin-top: 18px; }
+      .terminal {
+        background: var(--term-bg); color: var(--term-ink);
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: .82rem; line-height: 1.65;
+        padding: 16px 18px; min-height: 190px; max-height: 340px; overflow-y: auto;
+        white-space: pre-wrap; word-break: break-word;
+      }
+      .terminal .dim { color: var(--term-dim); }
+      .terminal .cmd { color: #ffffff; font-weight: 600; }
+      .terminal .ok { color: var(--term-green); }
+      .terminal .hl { color: var(--term-amber); }
+      .cursor { display: inline-block; width: 8px; height: 15px; background: var(--term-green); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+      @keyframes blink { 50% { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } .folder, .folder li { animation: none; } }
+
+      /* ---------- Resumo ---------- */
+      .summary {
+        display: none; margin-top: 18px;
+        background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--ok);
+        border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--card-shadow);
+        align-items: center; gap: 14px; flex-wrap: wrap;
+      }
+      .summary.show { display: flex; }
+      .summary .big { font-size: 1.05rem; font-weight: 700; }
+      .summary .sub { color: var(--muted); font-size: .9rem; }
+
+      /* ---------- Como funciona ---------- */
+      .how { margin-top: 34px; }
+      .how h2 { font-size: 1.3rem; margin: 0 0 6px; }
+      .how .intro { color: var(--muted); max-width: 66ch; margin: 0 0 18px; }
+      .steps { display: grid; gap: 14px; grid-template-columns: 1fr; margin-bottom: 18px; }
+      @media (min-width: 760px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+      .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--card-shadow); }
+      .step .num {
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: .9rem; margin-bottom: 10px;
+      }
+      .step h3 { margin: 0 0 5px; font-size: 1rem; }
+      .step p { margin: 0; color: var(--muted); font-size: .9rem; }
+      .step code, .how .intro code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .85em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; }
+      pre.code {
+        background: var(--term-bg); color: var(--term-ink);
+        border-radius: var(--radius); padding: 18px 20px; overflow-x: auto;
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .83rem; line-height: 1.6; margin: 0;
+      }
+      pre.code .kw { color: #7cc4ff; } pre.code .str { color: #f5c04e; } pre.code .cm { color: #7d8ea6; } pre.code .fn { color: #6fd598; }
+      .code-caption { color: var(--muted); font-size: .92rem; margin: 0 0 10px; max-width: 66ch; }
+      .code-caption strong { color: var(--ink); }
+      .code-caption code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .85em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; }
+
+      /* ---------- Alternador de tema ---------- */
+      .header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .theme-toggle {
+        display: inline-flex; align-items: center; gap: 8px;
+        font: inherit; font-size: .88rem; font-weight: 600;
+        background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 8px 14px; min-height: 40px; cursor: pointer;
+        box-shadow: var(--chip-shadow); white-space: nowrap;
+      }
+      .theme-toggle:hover { background: var(--surface-2); }
+      .theme-toggle svg { width: 17px; height: 17px; flex: none; }
+      .theme-toggle .icon-sun { display: none; }
+      :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+      :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+      /* ---------- Selo Demonstração ---------- */
+      .demo-seal {
+        display: inline-block; vertical-align: middle;
+        font-size: .8rem; font-weight: 700; letter-spacing: .02em;
+        color: var(--ink); background: var(--amber-soft);
+        border: 1px solid var(--amber); border-radius: 999px;
+        padding: 3px 11px; white-space: nowrap;
+      }
+
+      /* ---------- Download do script real ---------- */
+      .download { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .download .note { color: var(--muted); font-size: .88rem; }
+
+      footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="header-top">
+          <span class="demo-tag"><span class="dot"></span> Simulação interativa — nenhum arquivo real é tocado</span>
+          <button type="button" class="theme-toggle" id="themeToggle" aria-label="Mudar para o tema claro" aria-pressed="false">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+            <span id="themeToggleText">Tema claro</span>
+          </button>
+        </div>
+        <h1>Organizador de Arquivos em Python <span class="demo-seal">Demonstração</span></h1>
+        <p class="lead">
+          Esta página <strong>demonstra o que o script faz</strong>: ele varre uma pasta bagunçada
+          e move cada arquivo para o lugar certo, combinando <strong>tipo e data ao mesmo tempo</strong> —
+          a estrutura criada é sempre <strong>Categoria/Ano/Mês</strong> (por exemplo,
+          Imagens/2025/12-dezembro). Abaixo, uma pasta <strong>Downloads</strong> de exemplo, com
+          16 arquivos misturados. Na simulação, os dois critérios aparecem separados, só para você
+          ver cada um em ação; clique em <strong>Organizar</strong> e veja o resultado — sem mexer
+          em nada no seu computador.
+        </p>
+      </header>
+
+      <div class="controls" role="group" aria-label="Controles da demonstração">
+        <span class="label" id="modeLabel">Organizar por:</span>
+        <div class="segmented" role="group" aria-labelledby="modeLabel">
+          <button type="button" id="modeType" aria-pressed="true">Por tipo</button>
+          <button type="button" id="modeDate" aria-pressed="false">Por data</button>
+        </div>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="resetBtn" disabled>Bagunçar de novo</button>
+        <button type="button" class="btn btn-primary" id="runBtn">▶ Organizar</button>
+        <p class="mode-hint" id="modeHint">Agrupa pela extensão do arquivo: imagens, documentos, planilhas, vídeos, áudios e assim por diante.</p>
+      </div>
+
+      <div class="stage">
+        <section class="panel" aria-label="Pasta de exemplo com arquivos desorganizados">
+          <div class="panel-head">
+            <div class="traffic" aria-hidden="true"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+            <h2>Downloads</h2>
+            <span class="path">~/Downloads</span>
+            <span class="count" id="fileCount"></span>
+          </div>
+          <div class="files" id="files"></div>
+        </section>
+
+        <section class="panel" aria-label="Pastas criadas pela organização">
+          <div class="panel-head">
+            <h2>Pastas criadas</h2>
+            <span class="count" id="folderCount"></span>
+          </div>
+          <div class="folders" id="folders">
+            <div class="folders-empty" id="foldersEmpty">Nenhuma pasta criada ainda.<br />Escolha o critério acima e clique em <strong>Organizar</strong>.</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel terminal-panel" aria-label="Saída do script no terminal">
+        <div class="panel-head">
+          <h2>Terminal</h2>
+          <span class="path">organizador_de_arquivos.py</span>
+        </div>
+        <div class="terminal" id="terminal" aria-live="polite"></div>
+      </section>
+
+      <div class="summary" id="summary" role="status">
+        <span class="big" id="summaryBig"></span>
+        <span class="sub" id="summarySub"></span>
+      </div>
+
+      <section class="how">
+        <h2>Como o script real funciona</h2>
+        <p class="intro">
+          No computador, o <code>organizador_de_arquivos.py</code> roda de verdade sobre qualquer pasta indicada.
+          Ele usa apenas a biblioteca padrão do Python — <code>pathlib</code> para ler os arquivos,
+          <code>shutil</code> para movê-los e <code>argparse</code> para as opções de linha de comando.
+          E um detalhe importante: diferente da simulação acima, que mostra um critério de cada vez,
+          o script real <strong>não tem modos separados</strong> — ele sempre organiza por tipo e data juntos:
+        </p>
+        <div class="steps">
+          <div class="step">
+            <div class="num">1</div>
+            <h3>Lê a pasta</h3>
+            <p>Lista os arquivos da pasta escolhida, ignorando a própria pasta de destino e o próprio script.</p>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <h3>Decide o destino</h3>
+            <p>Combina tipo e data de uma vez: a extensão define a categoria (Imagens, Documentos, PDFs, Planilhas…) e a data de modificação define o ano e o mês. O destino de cada arquivo é sempre Categoria/Ano/Mês — não existe um modo "só por tipo" ou "só por data".</p>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <h3>Cria e move</h3>
+            <p>Cria a estrutura Categoria/Ano/Mês dentro da pasta Organizados (ou do destino escolhido), se ainda não existir, e move o arquivo para lá — sem sobrescrever: se já houver um arquivo com o mesmo nome, o novo ganha um sufixo numerado.</p>
+          </div>
+        </div>
+        <p class="download">
+          <a class="btn btn-ghost" href="data:application/octet-stream;base64,IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwojIC0qLSBjb2Rpbmc6IHV0Zi04IC0qLQoiIiIKT3JnYW5pemFkb3IgZGUgQXJxdWl2b3MKPT09PT09PT09PT09PT09PT09PT09PT0KCk9yZ2FuaXphIG9zIGFycXVpdm9zIGRlIHVtYSBwYXN0YSBwb3IgdGlwbyAoZXh0ZW5zw6NvKSBlIHBvciBkYXRhIGRlCm1vZGlmaWNhw6fDo28gKGFuby9tw6pzKSwgY3JpYW5kbyBhdXRvbWF0aWNhbWVudGUgYXMgcGFzdGFzIGRlIGRlc3Rpbm8uCgpFc3RydXR1cmEgY3JpYWRhOgoKICAgIDxkZXN0aW5vPi8KICAgIOKUnOKUgOKUgCBEb2N1bWVudG9zLwogICAg4pSCICAg4pSU4pSA4pSAIDIwMjUvCiAgICDilIIgICAgICAg4pSU4pSA4pSAIDA3LWp1bGhvLwogICAg4pSCICAgICAgICAgICDilJTilIDilIAgcmVsYXRvcmlvLmRvY3gKICAgIOKUnOKUgOKUgCBJbWFnZW5zLwogICAg4pSCICAg4pSU4pSA4pSAIDIwMjYvCiAgICDilIIgICAgICAg4pSU4pSA4pSAIDAxLWphbmVpcm8vCiAgICDilIIgICAgICAgICAgIOKUlOKUgOKUgCBmb3RvLmpwZwogICAg4pSU4pSA4pSAIC4uLgoKQ29tbyB1c2FyCi0tLS0tLS0tLQoxLiBTaW11bGHDp8OjbyAocmVjb21lbmRhZG8gbmEgcHJpbWVpcmEgdmV6IOKAlCBuYWRhIMOpIG1vdmlkbyk6CgogICAgICAgcHl0aG9uIG9yZ2FuaXphZG9yX2RlX2FycXVpdm9zLnB5ICJDOlxcVXNlcnNcXFZvY2VcXERvd25sb2FkcyIgLS1zaW11bGFyCgoyLiBPcmdhbml6YXIgZGUgdmVyZGFkZSAobW92ZSBvcyBhcnF1aXZvcyBwYXJhIGEgcGFzdGEgIk9yZ2FuaXphZG9zIiwKICAgY3JpYWRhIGRlbnRybyBkYSBwcsOzcHJpYSBwYXN0YSBkZSBvcmlnZW0pOgoKICAgICAgIHB5dGhvbiBvcmdhbml6YWRvcl9kZV9hcnF1aXZvcy5weSAiQzpcXFVzZXJzXFxWb2NlXFxEb3dubG9hZHMiCgozLiBFc2NvbGhlciBvdXRyYSBwYXN0YSBkZSBkZXN0aW5vOgoKICAgICAgIHB5dGhvbiBvcmdhbml6YWRvcl9kZV9hcnF1aXZvcy5weSAuL0Rvd25sb2FkcyAtLWRlc3Rpbm8gLi9BcnF1aXZvcwoKNC4gQ29waWFyIGVtIHZleiBkZSBtb3ZlciAobWFudMOpbSBvcyBhcnF1aXZvcyBvcmlnaW5haXMpOgoKICAgICAgIHB5dGhvbiBvcmdhbml6YWRvcl9kZV9hcnF1aXZvcy5weSAuL0Rvd25sb2FkcyAtLWNvcGlhcgoKNS4gSW5jbHVpciB0YW1iw6ltIG9zIGFycXVpdm9zIGRhcyBzdWJwYXN0YXM6CgogICAgICAgcHl0aG9uIG9yZ2FuaXphZG9yX2RlX2FycXVpdm9zLnB5IC4vRG93bmxvYWRzIC0tcmVjdXJzaXZvCgpPcMOnw7VlczoKICAgIC0tc2ltdWxhciAvIC0tZHJ5LXJ1biAgIE1vc3RyYSBvIHF1ZSBzZXJpYSBmZWl0bywgc2VtIG1vdmVyIG5hZGEuCiAgICAtLWRlc3Rpbm8gUEFTVEEgICAgICAgICBQYXN0YSBvbmRlIGEgZXN0cnV0dXJhIG9yZ2FuaXphZGEgc2Vyw6EgY3JpYWRhLgogICAgLS1jb3BpYXIgICAgICAgICAgICAgICAgQ29waWEgb3MgYXJxdWl2b3MgZW0gdmV6IGRlIG1vdsOqLWxvcy4KICAgIC0tcmVjdXJzaXZvICAgICAgICAgICAgIFBlcmNvcnJlIHRhbWLDqW0gYXMgc3VicGFzdGFzIGRhIG9yaWdlbS4KICAgIC0taGVscCAvIC1oICAgICAgICAgICAgIEV4aWJlIGEgYWp1ZGEgY29tcGxldGEgZG8gcHJvZ3JhbWEuCgpSZXF1aXNpdG9zOiBQeXRob24gMy45IG91IHN1cGVyaW9yLiBOZW5odW1hIGJpYmxpb3RlY2EgZXh0ZXJuYSDDqSBuZWNlc3PDoXJpYS4KCkF1dG9yOiBWaWN0b3IgSHVnbyBSdWl6IEFnb3BpYW4g4oCUIHByb2pldG8gZGUgcG9ydGbDs2xpbyAoYXV0b21hw6fDo28gZW0gUHl0aG9uKS4KIiIiCgpmcm9tIF9fZnV0dXJlX18gaW1wb3J0IGFubm90YXRpb25zCgppbXBvcnQgYXJncGFyc2UKaW1wb3J0IHNodXRpbAppbXBvcnQgc3lzCmZyb20gZGF0ZXRpbWUgaW1wb3J0IGRhdGV0aW1lCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKIyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KIyBDb25maWd1cmHDp8OjbzogY2F0ZWdvcmlhcyBwb3IgZXh0ZW5zw6NvCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCgpDQVRFR09SSUFTOiBkaWN0W3N0ciwgc2V0W3N0cl1dID0gewogICAgIkltYWdlbnMiOiB7Ii5qcGciLCAiLmpwZWciLCAiLnBuZyIsICIuZ2lmIiwgIi5ibXAiLCAiLnN2ZyIsICIud2VicCIsICIuaWNvIiwgIi50aWZmIn0sCiAgICAiRG9jdW1lbnRvcyI6IHsiLmRvYyIsICIuZG9jeCIsICIub2R0IiwgIi50eHQiLCAiLm1kIiwgIi5ydGYifSwKICAgICJQREZzIjogeyIucGRmIn0sCiAgICAiUGxhbmlsaGFzIjogeyIueGxzIiwgIi54bHN4IiwgIi5vZHMiLCAiLmNzdiJ9LAogICAgIkFwcmVzZW50YWNvZXMiOiB7Ii5wcHQiLCAiLnBwdHgiLCAiLm9kcCJ9LAogICAgIlZpZGVvcyI6IHsiLm1wNCIsICIubWt2IiwgIi5hdmkiLCAiLm1vdiIsICIud212IiwgIi53ZWJtIn0sCiAgICAiQXVkaW9zIjogeyIubXAzIiwgIi53YXYiLCAiLm9nZyIsICIuZmxhYyIsICIuYWFjIiwgIi5tNGEifSwKICAgICJDb21wYWN0YWRvcyI6IHsiLnppcCIsICIucmFyIiwgIi43eiIsICIudGFyIiwgIi5neiJ9LAogICAgIkNvZGlnb3MiOiB7Ii5weSIsICIuanMiLCAiLmh0bWwiLCAiLmNzcyIsICIuamF2YSIsICIuYyIsICIuY3BwIiwgIi5zcWwiLCAiLmpzb24ifSwKICAgICJFeGVjdXRhdmVpcyI6IHsiLmV4ZSIsICIubXNpIiwgIi5iYXQiLCAiLnNoIn0sCn0KCkNBVEVHT1JJQV9QQURSQU8gPSAiT3V0cm9zIgpQQVNUQV9QQURSQU8gPSAiT3JnYW5pemFkb3MiICAjIGRlc3Rpbm8gcGFkcsOjbywgZGVudHJvIGRhIG9yaWdlbQoKTUVTRVNfUFQgPSB7CiAgICAxOiAiMDEtamFuZWlybyIsIDI6ICIwMi1mZXZlcmVpcm8iLCAzOiAiMDMtbWFyY28iLCA0OiAiMDQtYWJyaWwiLAogICAgNTogIjA1LW1haW8iLCA2OiAiMDYtanVuaG8iLCA3OiAiMDctanVsaG8iLCA4OiAiMDgtYWdvc3RvIiwKICAgIDk6ICIwOS1zZXRlbWJybyIsIDEwOiAiMTAtb3V0dWJybyIsIDExOiAiMTEtbm92ZW1icm8iLCAxMjogIjEyLWRlemVtYnJvIiwKfQoKIyBJbnZlcnRlIG8gbWFwYSBhY2ltYTogZXh0ZW5zw6NvIC0+IGNhdGVnb3JpYSAoYnVzY2EgcsOhcGlkYSkKX0VYVF9QQVJBX0NBVEVHT1JJQTogZGljdFtzdHIsIHN0cl0gPSB7CiAgICBleHQ6IGNhdGVnb3JpYQogICAgZm9yIGNhdGVnb3JpYSwgZXh0ZW5zb2VzIGluIENBVEVHT1JJQVMuaXRlbXMoKQogICAgZm9yIGV4dCBpbiBleHRlbnNvZXMKfQoKCmRlZiBjYXRlZ29yaWFfZG9fYXJxdWl2byhhcnF1aXZvOiBQYXRoKSAtPiBzdHI6CiAgICAiIiJSZXRvcm5hIGEgY2F0ZWdvcmlhIGRlIHVtIGFycXVpdm8gYSBwYXJ0aXIgZGEgc3VhIGV4dGVuc8Ojby4iIiIKICAgIHJldHVybiBfRVhUX1BBUkFfQ0FURUdPUklBLmdldChhcnF1aXZvLnN1ZmZpeC5sb3dlcigpLCBDQVRFR09SSUFfUEFEUkFPKQoKCmRlZiBwYXN0YV9kZXN0aW5vX2RvX2FycXVpdm8oYXJxdWl2bzogUGF0aCwgZGVzdGlub19iYXNlOiBQYXRoKSAtPiBQYXRoOgogICAgIiIiCiAgICBNb250YSBhIHBhc3RhIGRlIGRlc3Rpbm86IDxkZXN0aW5vPi88Q2F0ZWdvcmlhPi88QW5vPi88TWVzPi4KCiAgICBBIGRhdGEgdXNhZGEgw6kgYSBkYXRhIGRlIG1vZGlmaWNhw6fDo28gZG8gYXJxdWl2byAobXRpbWUpLgogICAgIiIiCiAgICBkYXRhX21vZGlmaWNhY2FvID0gZGF0ZXRpbWUuZnJvbXRpbWVzdGFtcChhcnF1aXZvLnN0YXQoKS5zdF9tdGltZSkKICAgIHJldHVybiAoCiAgICAgICAgZGVzdGlub19iYXNlCiAgICAgICAgLyBjYXRlZ29yaWFfZG9fYXJxdWl2byhhcnF1aXZvKQogICAgICAgIC8gc3RyKGRhdGFfbW9kaWZpY2FjYW8ueWVhcikKICAgICAgICAvIE1FU0VTX1BUW2RhdGFfbW9kaWZpY2FjYW8ubW9udGhdCiAgICApCgoKZGVmIGNhbWluaG9fbGl2cmUoZGVzdGlubzogUGF0aCwgcmVzZXJ2YWRvczogc2V0W1BhdGhdIHwgTm9uZSA9IE5vbmUpIC0+IFBhdGg6CiAgICAiIiIKICAgIEV2aXRhIHNvYnJlc2NyZXZlciBhcnF1aXZvczogc2UgbyBkZXN0aW5vIGrDoSBleGlzdGlyIChvdSBqw6EgdGl2ZXIgc2lkbwogICAgcmVzZXJ2YWRvIHBvciBvdXRybyBhcnF1aXZvIG5lc3RhIG1lc21hIGV4ZWN1w6fDo28pLCBhY3Jlc2NlbnRhIHVtCiAgICBzdWZpeG8gbnVtZXJhZG8g4oCUIG5vbWUgKDEpLmV4dCwgbm9tZSAoMikuZXh0LCBlIGFzc2ltIHBvciBkaWFudGUuCgogICAgTyBjb25qdW50byBgcmVzZXJ2YWRvc2AgcGVybWl0ZSBxdWUgYSBzaW11bGHDp8OjbyBtb3N0cmUgb3MgbWVzbW9zIG5vbWVzCiAgICBkYSBleGVjdcOnw6NvIHJlYWwsIG1lc21vIHNlbSBjcmlhciBuZW5odW0gYXJxdWl2by4KICAgICIiIgogICAgcmVzZXJ2YWRvcyA9IHJlc2VydmFkb3MgaWYgcmVzZXJ2YWRvcyBpcyBub3QgTm9uZSBlbHNlIHNldCgpCgogICAgZGVmIG9jdXBhZG8oY2FtaW5obzogUGF0aCkgLT4gYm9vbDoKICAgICAgICByZXR1cm4gY2FtaW5oby5leGlzdHMoKSBvciBjYW1pbmhvIGluIHJlc2VydmFkb3MKCiAgICBpZiBub3Qgb2N1cGFkbyhkZXN0aW5vKToKICAgICAgICByZXR1cm4gZGVzdGlubwoKICAgIGNvbnRhZG9yID0gMQogICAgd2hpbGUgVHJ1ZToKICAgICAgICBjYW5kaWRhdG8gPSBkZXN0aW5vLndpdGhfbmFtZSgKICAgICAgICAgICAgZiJ7ZGVzdGluby5zdGVtfSAoe2NvbnRhZG9yfSl7ZGVzdGluby5zdWZmaXh9IgogICAgICAgICkKICAgICAgICBpZiBub3Qgb2N1cGFkbyhjYW5kaWRhdG8pOgogICAgICAgICAgICByZXR1cm4gY2FuZGlkYXRvCiAgICAgICAgY29udGFkb3IgKz0gMQoKCmRlZiBsaXN0YXJfYXJxdWl2b3MoCiAgICBvcmlnZW06IFBhdGgsIGRlc3Rpbm9fYmFzZTogUGF0aCwgcmVjdXJzaXZvOiBib29sCikgLT4gdHVwbGVbbGlzdFtQYXRoXSwgaW50XToKICAgICIiIgogICAgTGlzdGEgb3MgYXJxdWl2b3MgYSBvcmdhbml6YXIgZSBkZXZvbHZlIChhcnF1aXZvcywgcXVhbnRpZGFkZV9pZ25vcmFkYSkuCgogICAgU8OjbyBpZ25vcmFkb3M6CiAgICAtIHBhc3RhcyAoYXBlbmFzIGFycXVpdm9zIGVudHJhbSBuYSBvcmdhbml6YcOnw6NvKTsKICAgIC0gYSBwYXN0YSBkZSBkZXN0aW5vIGUgYSBwYXN0YSBwYWRyw6NvICJPcmdhbml6YWRvcyIgZGEgb3JpZ2VtLCBwYXJhIG7Do28KICAgICAgcmVvcmdhbml6YXIgbyBxdWUgasOhIGZvaSBvcmdhbml6YWRvIChtZXNtbyB1c2FuZG8gLS1kZXN0aW5vKTsKICAgIC0gbyBwcsOzcHJpbyBzY3JpcHQsIHBhcmEgZWxlIG51bmNhIHNlIG1vdmVyIHNvemluaG8uCiAgICAiIiIKICAgIHBhZHJhbyA9ICIqKi8qIiBpZiByZWN1cnNpdm8gZWxzZSAiKiIKICAgIHBhc3Rhc19pZ25vcmFkYXMgPSBbZGVzdGlub19iYXNlLnJlc29sdmUoKSwgKG9yaWdlbSAvIFBBU1RBX1BBRFJBTykucmVzb2x2ZSgpXQogICAgc2NyaXB0ID0gUGF0aChfX2ZpbGVfXykucmVzb2x2ZSgpCiAgICBhcnF1aXZvczogbGlzdFtQYXRoXSA9IFtdCiAgICBpZ25vcmFkb3MgPSAwCiAgICBmb3IgaXRlbSBpbiBzb3J0ZWQob3JpZ2VtLmdsb2IocGFkcmFvKSk6CiAgICAgICAgaWYgbm90IGl0ZW0uaXNfZmlsZSgpOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIGNhbWluaG8gPSBpdGVtLnJlc29sdmUoKQogICAgICAgIGlmIGNhbWluaG8gPT0gc2NyaXB0IG9yIGFueSgKICAgICAgICAgICAgY2FtaW5oby5pc19yZWxhdGl2ZV90byhwYXN0YSkgZm9yIHBhc3RhIGluIHBhc3Rhc19pZ25vcmFkYXMKICAgICAgICApOgogICAgICAgICAgICBpZ25vcmFkb3MgKz0gMQogICAgICAgICAgICBjb250aW51ZQogICAgICAgIGFycXVpdm9zLmFwcGVuZChpdGVtKQogICAgcmV0dXJuIGFycXVpdm9zLCBpZ25vcmFkb3MKCgpkZWYgX2NhbWluaG9fYW1pZ2F2ZWwoY2FtaW5obzogUGF0aCwgZGVzdGlub19iYXNlOiBQYXRoKSAtPiBQYXRoOgogICAgIiIiTW9zdHJhIG8gY2FtaW5obyBhIHBhcnRpciBkbyBub21lIGRhIHBhc3RhIGRlIGRlc3Rpbm8gKGV4LjogT3JnYW5pemFkb3MvUERGcy8uLi4pLiIiIgogICAgdHJ5OgogICAgICAgIHJldHVybiBjYW1pbmhvLnJlbGF0aXZlX3RvKGRlc3Rpbm9fYmFzZS5wYXJlbnQpCiAgICBleGNlcHQgVmFsdWVFcnJvcjoKICAgICAgICByZXR1cm4gY2FtaW5obwoKCmRlZiBvcmdhbml6YXIoCiAgICBvcmlnZW06IFBhdGgsCiAgICBkZXN0aW5vX2Jhc2U6IFBhdGgsCiAgICAqLAogICAgc2ltdWxhcjogYm9vbCA9IEZhbHNlLAogICAgY29waWFyOiBib29sID0gRmFsc2UsCiAgICByZWN1cnNpdm86IGJvb2wgPSBGYWxzZSwKKSAtPiB0dXBsZVtpbnQsIGludCwgbGlzdFtzdHJdXToKICAgICIiIgogICAgT3JnYW5pemEgb3MgYXJxdWl2b3MgZSBkZXZvbHZlIChvcmdhbml6YWRvcywgaWdub3JhZG9zLCBlcnJvcykuCgogICAgRW0gbW9kbyBkZSBzaW11bGHDp8OjbyAoZHJ5LXJ1biksIGFwZW5hcyBpbXByaW1lIG8gcGxhbm86IG5lbmh1bWEKICAgIHBhc3RhIMOpIGNyaWFkYSBlIG5lbmh1bSBhcnF1aXZvIMOpIG1vdmlkbyBvdSBjb3BpYWRvLgogICAgIiIiCiAgICBhcnF1aXZvcywgaWdub3JhZG9zID0gbGlzdGFyX2FycXVpdm9zKG9yaWdlbSwgZGVzdGlub19iYXNlLCByZWN1cnNpdm8pCiAgICBhY2FvID0gIkNPUElBUiIgaWYgY29waWFyIGVsc2UgIk1PVkVSIgoKICAgIGlmIHNpbXVsYXI6CiAgICAgICAgcHJpbnQoIltTSU1VTEHDh8ODT10gTmVuaHVtIGFycXVpdm8gc2Vyw6EgYWx0ZXJhZG8uXG4iKQoKICAgIG9yZ2FuaXphZG9zID0gMAogICAgZXJyb3M6IGxpc3Rbc3RyXSA9IFtdCiAgICByZXNlcnZhZG9zOiBzZXRbUGF0aF0gPSBzZXQoKQoKICAgIGZvciBhcnF1aXZvIGluIGFycXVpdm9zOgogICAgICAgIHRyeToKICAgICAgICAgICAgcGFzdGEgPSBwYXN0YV9kZXN0aW5vX2RvX2FycXVpdm8oYXJxdWl2bywgZGVzdGlub19iYXNlKQogICAgICAgICAgICBkZXN0aW5vX2ZpbmFsID0gY2FtaW5ob19saXZyZShwYXN0YSAvIGFycXVpdm8ubmFtZSwgcmVzZXJ2YWRvcykKICAgICAgICAgICAgcmVzZXJ2YWRvcy5hZGQoZGVzdGlub19maW5hbCkKCiAgICAgICAgICAgIHByaW50KGYiW3thY2FvfV0ge2FycXVpdm8ubmFtZX0gLT4ge19jYW1pbmhvX2FtaWdhdmVsKGRlc3Rpbm9fZmluYWwsIGRlc3Rpbm9fYmFzZSl9IikKCiAgICAgICAgICAgIGlmIG5vdCBzaW11bGFyOgogICAgICAgICAgICAgICAgcGFzdGEubWtkaXIocGFyZW50cz1UcnVlLCBleGlzdF9vaz1UcnVlKQogICAgICAgICAgICAgICAgaWYgY29waWFyOgogICAgICAgICAgICAgICAgICAgIHNodXRpbC5jb3B5MihhcnF1aXZvLCBkZXN0aW5vX2ZpbmFsKQogICAgICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgICAgICBzaHV0aWwubW92ZShzdHIoYXJxdWl2byksIHN0cihkZXN0aW5vX2ZpbmFsKSkKCiAgICAgICAgICAgIG9yZ2FuaXphZG9zICs9IDEKCiAgICAgICAgZXhjZXB0IFBlcm1pc3Npb25FcnJvcjoKICAgICAgICAgICAgbWVuc2FnZW0gPSBmIlNlbSBwZXJtaXNzw6NvIHBhcmEgYWNlc3Nhcjoge2FycXVpdm99IgogICAgICAgICAgICBlcnJvcy5hcHBlbmQobWVuc2FnZW0pCiAgICAgICAgICAgIHByaW50KGYiW0VSUk9dIHttZW5zYWdlbX0iKQogICAgICAgIGV4Y2VwdCBPU0Vycm9yIGFzIGV4YzoKICAgICAgICAgICAgbWVuc2FnZW0gPSBmIkZhbGhhIGFvIG9yZ2FuaXphciB7YXJxdWl2by5uYW1lfToge2V4Y30iCiAgICAgICAgICAgIGVycm9zLmFwcGVuZChtZW5zYWdlbSkKICAgICAgICAgICAgcHJpbnQoZiJbRVJST10ge21lbnNhZ2VtfSIpCgogICAgcmV0dXJuIG9yZ2FuaXphZG9zLCBpZ25vcmFkb3MsIGVycm9zCgoKZGVmIGNyaWFyX2FyZ3VtZW50b3MoKSAtPiBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcjoKICAgICIiIkRlZmluZSBvcyBhcmd1bWVudG9zIGRlIGxpbmhhIGRlIGNvbWFuZG8gZG8gcHJvZ3JhbWEuIiIiCiAgICBwYXJzZXIgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcigKICAgICAgICBkZXNjcmlwdGlvbj0oCiAgICAgICAgICAgICJPcmdhbml6YSBhcnF1aXZvcyBkZSB1bWEgcGFzdGEgcG9yIHRpcG8gKGV4dGVuc8OjbykgZSBwb3IgIgogICAgICAgICAgICAiZGF0YSBkZSBtb2RpZmljYcOnw6NvIChhbm8vbcOqcykuIgogICAgICAgICksCiAgICAgICAgZXBpbG9nPSJFeGVtcGxvOiBweXRob24gb3JnYW5pemFkb3JfZGVfYXJxdWl2b3MucHkgLi9Eb3dubG9hZHMgLS1zaW11bGFyIiwKICAgICkKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoCiAgICAgICAgIm9yaWdlbSIsCiAgICAgICAgaGVscD0iUGFzdGEgY29tIG9zIGFycXVpdm9zIHF1ZSBzZXLDo28gb3JnYW5pemFkb3MuIiwKICAgICkKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoCiAgICAgICAgIi0tZGVzdGlubyIsCiAgICAgICAgZGVmYXVsdD1Ob25lLAogICAgICAgIGhlbHA9J1Bhc3RhIGRlIGRlc3Rpbm8gKHBhZHLDo286IHN1YnBhc3RhICJPcmdhbml6YWRvcyIgZGVudHJvIGRhIG9yaWdlbSkuJywKICAgICkKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoCiAgICAgICAgIi0tc2ltdWxhciIsICItLWRyeS1ydW4iLAogICAgICAgIGRlc3Q9InNpbXVsYXIiLAogICAgICAgIGFjdGlvbj0ic3RvcmVfdHJ1ZSIsCiAgICAgICAgaGVscD0iU2ltdWxhw6fDo286IG1vc3RyYSBvIHF1ZSBzZXJpYSBmZWl0bywgc2VtIG1vdmVyIG5lbmh1bSBhcnF1aXZvLiIsCiAgICApCiAgICBwYXJzZXIuYWRkX2FyZ3VtZW50KAogICAgICAgICItLWNvcGlhciIsCiAgICAgICAgYWN0aW9uPSJzdG9yZV90cnVlIiwKICAgICAgICBoZWxwPSJDb3BpYSBvcyBhcnF1aXZvcyBlbSB2ZXogZGUgbW92w6otbG9zIChtYW50w6ltIG9zIG9yaWdpbmFpcykuIiwKICAgICkKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoCiAgICAgICAgIi0tcmVjdXJzaXZvIiwKICAgICAgICBhY3Rpb249InN0b3JlX3RydWUiLAogICAgICAgIGhlbHA9IkluY2x1aSB0YW1iw6ltIG9zIGFycXVpdm9zIGRhcyBzdWJwYXN0YXMgZGEgb3JpZ2VtLiIsCiAgICApCiAgICByZXR1cm4gcGFyc2VyCgoKZGVmIG1haW4oYXJndjogbGlzdFtzdHJdIHwgTm9uZSA9IE5vbmUpIC0+IGludDoKICAgICIiIlBvbnRvIGRlIGVudHJhZGE6IHZhbGlkYSBhcyBwYXN0YXMsIG9yZ2FuaXphIGUgaW1wcmltZSBvIHJlc3Vtby4iIiIKICAgIGFyZ3MgPSBjcmlhcl9hcmd1bWVudG9zKCkucGFyc2VfYXJncyhhcmd2KQoKICAgIG9yaWdlbSA9IFBhdGgoYXJncy5vcmlnZW0pLmV4cGFuZHVzZXIoKQogICAgZGVzdGlub19iYXNlID0gKAogICAgICAgIFBhdGgoYXJncy5kZXN0aW5vKS5leHBhbmR1c2VyKCkKICAgICAgICBpZiBhcmdzLmRlc3Rpbm8KICAgICAgICBlbHNlIG9yaWdlbSAvIFBBU1RBX1BBRFJBTwogICAgKQoKICAgICMgLS0tIFZhbGlkYcOnw7VlcyBpbmljaWFpcyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCiAgICBpZiBub3Qgb3JpZ2VtLmV4aXN0cygpOgogICAgICAgIHByaW50KGYiRXJybzogYSBwYXN0YSBkZSBvcmlnZW0gbsOjbyBleGlzdGU6IHtvcmlnZW19IiwgZmlsZT1zeXMuc3RkZXJyKQogICAgICAgIHJldHVybiAxCiAgICBpZiBub3Qgb3JpZ2VtLmlzX2RpcigpOgogICAgICAgIHByaW50KGYiRXJybzogbyBjYW1pbmhvIGluZm9ybWFkbyBuw6NvIMOpIHVtYSBwYXN0YToge29yaWdlbX0iLCBmaWxlPXN5cy5zdGRlcnIpCiAgICAgICAgcmV0dXJuIDEKICAgIGlmIGRlc3Rpbm9fYmFzZS5yZXNvbHZlKCkgPT0gb3JpZ2VtLnJlc29sdmUoKToKICAgICAgICBwcmludCgKICAgICAgICAgICAgIkVycm86IG8gZGVzdGlubyBuw6NvIHBvZGUgc2VyIGEgcHLDs3ByaWEgcGFzdGEgZGUgb3JpZ2VtLiIsCiAgICAgICAgICAgIGZpbGU9c3lzLnN0ZGVyciwKICAgICAgICApCiAgICAgICAgcmV0dXJuIDEKCiAgICBwcmludChmIk9yaWdlbSA6IHtvcmlnZW0ucmVzb2x2ZSgpfSIpCiAgICBwcmludChmIkRlc3Rpbm86IHtkZXN0aW5vX2Jhc2UucmVzb2x2ZSgpfSIpCiAgICBwcmludChmIk1vZG8gOiB7J2PDs3BpYScgaWYgYXJncy5jb3BpYXIgZWxzZSAnbW92ZXInfSIKICAgICAgICAgIGYieycgKHNpbXVsYcOnw6NvKScgaWYgYXJncy5zaW11bGFyIGVsc2UgJyd9XG4iKQoKICAgICMgLS0tIEV4ZWN1w6fDo28gLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCiAgICB0cnk6CiAgICAgICAgb3JnYW5pemFkb3MsIGlnbm9yYWRvcywgZXJyb3MgPSBvcmdhbml6YXIoCiAgICAgICAgICAgIG9yaWdlbSwKICAgICAgICAgICAgZGVzdGlub19iYXNlLAogICAgICAgICAgICBzaW11bGFyPWFyZ3Muc2ltdWxhciwKICAgICAgICAgICAgY29waWFyPWFyZ3MuY29waWFyLAogICAgICAgICAgICByZWN1cnNpdm89YXJncy5yZWN1cnNpdm8sCiAgICAgICAgKQogICAgZXhjZXB0IEtleWJvYXJkSW50ZXJydXB0OgogICAgICAgIHByaW50KCJcbk9wZXJhw6fDo28gaW50ZXJyb21waWRhIHBlbG8gdXN1w6FyaW8uIikKICAgICAgICByZXR1cm4gMTMwCgogICAgIyAtLS0gUmVzdW1vIGZpbmFsIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KICAgIHByaW50KCJcbiIgKyAiPSIgKiA2MCkKICAgIGlmIG9yZ2FuaXphZG9zID09IDAgYW5kIG5vdCBlcnJvczoKICAgICAgICBwcmludCgiTmVuaHVtIGFycXVpdm8gZW5jb250cmFkbyBwYXJhIG9yZ2FuaXphci4iKQogICAgZWxpZiBhcmdzLnNpbXVsYXI6CiAgICAgICAgcHJpbnQoZiJTaW11bGHDp8OjbyBjb25jbHXDrWRhOiB7b3JnYW5pemFkb3N9IGFycXVpdm8ocykgc2VyaWFtIG9yZ2FuaXphZG9zLiIpCiAgICBlbHNlOgogICAgICAgIHByaW50KGYiQ29uY2x1w61kbzoge29yZ2FuaXphZG9zfSBhcnF1aXZvKHMpIG9yZ2FuaXphZG9zLiIpCgogICAgaWYgaWdub3JhZG9zOgogICAgICAgIHByaW50KGYiSWdub3JhZG9zOiB7aWdub3JhZG9zfSBhcnF1aXZvKHMpIChqw6Egb3JnYW5pemFkb3Mgb3UgbyBwcsOzcHJpbyBzY3JpcHQpLiIpCgogICAgaWYgZXJyb3M6CiAgICAgICAgcHJpbnQoZiJBdGVuw6fDo286IHtsZW4oZXJyb3MpfSBlcnJvKHMpIGR1cmFudGUgYSBvcmdhbml6YcOnw6NvOiIpCiAgICAgICAgZm9yIGVycm8gaW4gZXJyb3M6CiAgICAgICAgICAgIHByaW50KGYiICAtIHtlcnJvfSIpCiAgICAgICAgcmV0dXJuIDIKCiAgICByZXR1cm4gMAoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICByYWlzZSBTeXN0ZW1FeGl0KG1haW4oKSkK" download="organizador_de_arquivos.py">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+            Baixar o script real (.py)
+          </a>
+          <span class="note">O arquivo Python de verdade, pronto para rodar com <code>python organizador_de_arquivos.py ./Downloads --simular</code>.</span>
+        </p>
+        <p class="code-caption"><strong>Trecho literal de <code>organizador_de_arquivos.py</code></strong> — as duas funções que decidem o destino de cada arquivo, exatamente como estão no arquivo do botão de download acima:</p>
+        <pre class="code" aria-label="Trecho literal do arquivo organizador_de_arquivos.py"><code><span class="kw">def</span> <span class="fn">categoria_do_arquivo</span>(arquivo: Path) -&gt; str:
+    <span class="str">"""Retorna a categoria de um arquivo a partir da sua extensão."""</span>
+    <span class="kw">return</span> _EXT_PARA_CATEGORIA.get(arquivo.suffix.lower(), CATEGORIA_PADRAO)
+
+
+<span class="kw">def</span> <span class="fn">pasta_destino_do_arquivo</span>(arquivo: Path, destino_base: Path) -&gt; Path:
+    <span class="str">"""
+    Monta a pasta de destino: &lt;destino&gt;/&lt;Categoria&gt;/&lt;Ano&gt;/&lt;Mes&gt;.
+
+    A data usada é a data de modificação do arquivo (mtime).
+    """</span>
+    data_modificacao = datetime.fromtimestamp(arquivo.stat().st_mtime)
+    <span class="kw">return</span> (
+        destino_base
+        / <span class="fn">categoria_do_arquivo</span>(arquivo)
+        / str(data_modificacao.year)
+        / MESES_PT[data_modificacao.month]
+    )</code></pre>
+      </section>
+
+      <footer>
+        <span>Projeto de portfólio — Victor Hugo Ruiz Agopian</span>
+        <span>Site demonstrativo — esta página apenas simula o funcionamento do script; nenhum arquivo real é movido.</span>
+        <span>Python · pathlib · shutil</span>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Alternador de tema (escuro por padrão, escolha salva) ---------- */
+        var themeToggle = document.getElementById("themeToggle");
+        var themeToggleText = document.getElementById("themeToggleText");
+        function applyTheme(t) {
+          document.documentElement.setAttribute("data-theme", t);
+          try { localStorage.setItem("demo-organizador-theme", t); } catch (e) {}
+          var toLight = t === "dark";
+          themeToggleText.textContent = toLight ? "Tema claro" : "Tema escuro";
+          themeToggle.setAttribute("aria-label", toLight ? "Mudar para o tema claro" : "Mudar para o tema escuro");
+          themeToggle.setAttribute("aria-pressed", t === "light" ? "true" : "false");
+        }
+        themeToggle.addEventListener("click", function () {
+          applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        });
+        applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
+
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- Dados de exemplo ---------- */
+        var CATS = {
+          imagem:     { folder: "Imagens",     color: "#7c5cd6", label: "Imagem" },
+          documento:  { folder: "Documentos",  color: "#2f6db3", label: "Documento" },
+          planilha:   { folder: "Planilhas",   color: "#1e7d46", label: "Planilha" },
+          video:      { folder: "Vídeos",      color: "#c2452d", label: "Vídeo" },
+          audio:      { folder: "Áudio",       color: "#b03a7c", label: "Áudio" },
+          compactado: { folder: "Compactados", color: "#8a6d1f", label: "Compactado" },
+          codigo:     { folder: "Código",      color: "#3a7ca5", label: "Código" }
+        };
+        var TYPE_ORDER = ["Imagens", "Documentos", "Planilhas", "Vídeos", "Áudio", "Compactados", "Código"];
+
+        var FILES = [
+          { name: "foto_aniversario.jpg",  cat: "imagem",     size: "3,2 MB",  date: "2025-12-20" },
+          { name: "print_erro.png",        cat: "imagem",     size: "412 KB",  date: "2026-01-05" },
+          { name: "screenshot_site.png",   cat: "imagem",     size: "1,1 MB",  date: "2026-01-04" },
+          { name: "curriculo.pdf",         cat: "documento",  size: "186 KB",  date: "2025-12-05" },
+          { name: "relatorio_vendas.pdf",  cat: "documento",  size: "940 KB",  date: "2025-12-10" },
+          { name: "contrato.docx",         cat: "documento",  size: "58 KB",   date: "2025-11-14" },
+          { name: "notas.txt",             cat: "documento",  size: "4 KB",    date: "2026-01-03" },
+          { name: "orcamento_2026.xlsx",   cat: "planilha",   size: "92 KB",   date: "2026-01-02" },
+          { name: "planilha_gastos.xlsx",  cat: "planilha",   size: "47 KB",   date: "2025-12-01" },
+          { name: "contatos.csv",          cat: "planilha",   size: "23 KB",   date: "2025-11-28" },
+          { name: "aula_gravada.mp4",      cat: "video",      size: "812 MB",  date: "2025-12-15" },
+          { name: "clipe_familia.mp4",     cat: "video",      size: "240 MB",  date: "2025-11-02" },
+          { name: "podcast_ep12.mp3",      cat: "audio",      size: "38 MB",   date: "2025-12-30" },
+          { name: "musica_treino.mp3",     cat: "audio",      size: "9,4 MB",  date: "2025-11-08" },
+          { name: "backup_fotos.zip",      cat: "compactado", size: "1,3 GB",  date: "2025-11-20" },
+          { name: "organizador.py",        cat: "codigo",     size: "3 KB",    date: "2026-01-06" }
+        ];
+
+        /* ---------- Ícones SVG por categoria ---------- */
+        function iconSVG(cat) {
+          var c = CATS[cat].color;
+          var inner = "";
+          switch (cat) {
+            case "imagem":
+              inner = '<circle cx="15" cy="14" r="2.4" fill="#fff" opacity=".9"/><path d="M7 24l5.5-6 4 4.4L19 20l4 4z" fill="#fff" opacity=".9"/>';
+              break;
+            case "documento":
+              inner = '<path d="M10 10h10M10 14.5h10M10 19h6.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
+              break;
+            case "planilha":
+              inner = '<path d="M10 10h10v10H10z M15 10v10 M10 15h10" stroke="#fff" stroke-width="1.8" fill="none"/>';
+              break;
+            case "video":
+              inner = '<path d="M12.5 11.5l8 4.5-8 4.5z" fill="#fff"/>';
+              break;
+            case "audio":
+              inner = '<path d="M12 21V11l9-2v10" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="21" r="2.6" fill="#fff"/><circle cx="18.5" cy="19" r="2.6" fill="#fff"/>';
+              break;
+            case "compactado":
+              inner = '<path d="M15 8v3M15 14v3M15 20v2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M13 8h4v4h-4z" fill="#fff"/>';
+              break;
+            case "codigo":
+              inner = '<path d="M12 12l-4 4 4 4M18 12l4 4-4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+              break;
+          }
+          return '<svg class="ficon" viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="3" width="20" height="24" rx="3" fill="' + c + '"/><path d="M20 3l5 5h-5z" fill="#fff" opacity=".45"/>' + inner + "</svg>";
+        }
+        var FOLDER_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l2 2.5h9a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#f5b81d" stroke="#d99a06" stroke-width="1"/></svg>';
+
+        /* ---------- Estado e elementos ---------- */
+        var mode = "tipo"; // "tipo" | "data"
+        var running = false;
+        var organized = false;
+
+        var filesEl = document.getElementById("files");
+        var foldersEl = document.getElementById("folders");
+        var foldersEmpty = document.getElementById("foldersEmpty");
+        var termEl = document.getElementById("terminal");
+        var runBtn = document.getElementById("runBtn");
+        var resetBtn = document.getElementById("resetBtn");
+        var modeTypeBtn = document.getElementById("modeType");
+        var modeDateBtn = document.getElementById("modeDate");
+        var modeHint = document.getElementById("modeHint");
+        var fileCount = document.getElementById("fileCount");
+        var folderCount = document.getElementById("folderCount");
+        var summary = document.getElementById("summary");
+        var summaryBig = document.getElementById("summaryBig");
+        var summarySub = document.getElementById("summarySub");
+
+        function fmtDate(iso) {
+          var p = iso.split("-");
+          return p[2] + "/" + p[1] + "/" + p[0];
+        }
+        function monthLabel(iso) {
+          var d = new Date(iso + "T12:00:00");
+          var s = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+          return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+        function folderFor(file) {
+          if (mode === "tipo") return CATS[file.cat].folder;
+          return monthLabel(file.date);
+        }
+
+        /* ---------- Render dos arquivos ---------- */
+        function renderFiles() {
+          filesEl.innerHTML = "";
+          FILES.forEach(function (f, i) {
+            var div = document.createElement("div");
+            div.className = "file";
+            div.id = "file-" + i;
+            div.innerHTML = iconSVG(f.cat) +
+              '<span class="fname">' + f.name + "</span>" +
+              '<span class="fmeta">' + f.size + " · " + fmtDate(f.date) + "</span>";
+            filesEl.appendChild(div);
+          });
+          updateCounts(FILES.length, 0);
+        }
+        function updateCounts(remaining, folders) {
+          fileCount.textContent = remaining > 0 ? remaining + (remaining === 1 ? " arquivo solto" : " arquivos soltos") : "tudo organizado";
+          folderCount.textContent = folders > 0 ? folders + (folders === 1 ? " pasta" : " pastas") : "";
+        }
+
+        /* ---------- Terminal ---------- */
+        function termHTML(html) {
+          termEl.innerHTML = html;
+          termEl.scrollTop = termEl.scrollHeight;
+        }
+        function logLine(html) {
+          var cur = termEl.querySelector(".cursor");
+          if (cur) cur.remove();
+          var div = document.createElement("div");
+          div.innerHTML = html;
+          termEl.appendChild(div);
+          termEl.innerHTML += '<span class="cursor"></span>';
+          termEl.scrollTop = termEl.scrollHeight;
+        }
+        function idleTerminal() {
+          termHTML('<div><span class="cmd">$ python organizador_de_arquivos.py ./Downloads --simular</span></div>' +
+                   '<div class="dim">Aguardando: escolha o critério e clique em "Organizar".</div><span class="cursor"></span>');
+        }
+
+        /* ---------- Animação de voo ---------- */
+        function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+        function flyTo(chip, target) {
+          return new Promise(function (resolve) {
+            if (reduced) { chip.classList.add("moved"); resolve(); return; }
+            var r1 = chip.getBoundingClientRect();
+            var r2 = target.getBoundingClientRect();
+            var clone = chip.cloneNode(true);
+            clone.removeAttribute("id");
+            clone.style.cssText = "position:fixed;left:" + r1.left + "px;top:" + r1.top + "px;width:" + r1.width +
+              "px;margin:0;z-index:60;pointer-events:none;background:var(--surface);";
+            document.body.appendChild(clone);
+            chip.classList.add("moved");
+            var dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2);
+            var dy = (r2.top + 16) - r1.top;
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                clone.style.transition = "transform .55s cubic-bezier(.45,.02,.25,1), opacity .55s ease";
+                clone.style.transform = "translate(" + dx + "px," + dy + "px) scale(.22)";
+                clone.style.opacity = "0.1";
+              });
+            });
+            setTimeout(function () { clone.remove(); resolve(); }, 580);
+          });
+        }
+
+        /* ---------- Organizar ---------- */
+        async function organize() {
+          if (running || organized) return;
+          running = true;
+          runBtn.disabled = true;
+          resetBtn.disabled = true;
+          modeTypeBtn.disabled = true;
+          modeDateBtn.disabled = true;
+          summary.classList.remove("show");
+
+          // Agrupa
+          var groups = {};
+          var order = [];
+          FILES.forEach(function (f) {
+            var key = folderFor(f);
+            if (!groups[key]) { groups[key] = []; order.push(key); }
+            groups[key].push(f);
+          });
+          if (mode === "tipo") {
+            order.sort(function (a, b) { return TYPE_ORDER.indexOf(a) - TYPE_ORDER.indexOf(b); });
+          } else {
+            order.sort(function (a, b) {
+              var fa = groups[a][0].date, fb = groups[b][0].date;
+              return fa < fb ? -1 : 1;
+            });
+          }
+
+          // Terminal: início
+          termHTML("");
+          logLine('<span class="cmd">$ python organizador_de_arquivos.py ./Downloads --simular</span>');
+          await sleep(reduced ? 0 : 350);
+          logLine('<span class="dim">Lendo ~/Downloads... ' + FILES.length + " arquivos encontrados.</span>");
+          await sleep(reduced ? 0 : 300);
+
+          // Cria pastas
+          foldersEmpty.style.display = "none";
+          var folderEls = {};
+          for (var k = 0; k < order.length; k++) {
+            var name = order[k];
+            var card = document.createElement("div");
+            card.className = "folder";
+            card.innerHTML = '<div class="folder-head">' + FOLDER_SVG +
+              '<span class="fname2">' + name + '/</span>' +
+              '<span class="fcount" data-count>0</span></div><ul></ul>';
+            foldersEl.appendChild(card);
+            folderEls[name] = { card: card, ul: card.querySelector("ul"), badge: card.querySelector("[data-count]"), n: 0 };
+            logLine('<span class="dim">Criando pasta</span> <span class="hl">' + name + "/</span>");
+            updateCounts(FILES.length, k + 1);
+            await sleep(reduced ? 0 : 190);
+          }
+          foldersEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+          await sleep(reduced ? 0 : 250);
+
+          // Move arquivos, um a um
+          var moved = 0;
+          for (var j = 0; j < order.length; j++) {
+            var gname = order[j];
+            var list = groups[gname];
+            for (var m = 0; m < list.length; m++) {
+              var file = list[m];
+              var idx = FILES.indexOf(file);
+              var chip = document.getElementById("file-" + idx);
+              var dest = folderEls[gname];
+              await flyTo(chip, dest.card);
+              dest.n++;
+              dest.badge.textContent = dest.n;
+              var li = document.createElement("li");
+              li.innerHTML = "<span>" + file.name + '</span><span class="sz">' + file.size + "</span>";
+              dest.ul.appendChild(li);
+              logLine("  " + file.name + ' <span class="dim">-&gt;</span> <span class="hl">' + gname + "/</span>");
+              moved++;
+              updateCounts(FILES.length - moved, order.length);
+              await sleep(reduced ? 0 : 120);
+            }
+          }
+
+          // Fim
+          var done = document.createElement("div");
+          done.className = "files-empty";
+          done.innerHTML = "Pasta organizada ✓<small>Nenhum arquivo solto restou em Downloads.</small>";
+          filesEl.appendChild(done);
+          logLine('<span class="ok">Concluído: ' + moved + " arquivos organizados em " + order.length + " pastas. 0 erros.</span>");
+
+          summaryBig.textContent = moved + " arquivos organizados em " + order.length + " pastas";
+          summarySub.textContent = mode === "tipo"
+            ? "Critério: tipo de arquivo (extensão). No script real, isso levaria menos de 1 segundo."
+            : "Critério: mês da última modificação. No script real, isso levaria menos de 1 segundo.";
+          summary.classList.add("show");
+
+          organized = true;
+          running = false;
+          runBtn.textContent = "✓ Organizado";
+          resetBtn.disabled = false;
+          modeTypeBtn.disabled = false;
+          modeDateBtn.disabled = false;
+        }
+
+        /* ---------- Reset ---------- */
+        function reset() {
+          if (running) return;
+          organized = false;
+          foldersEl.querySelectorAll(".folder").forEach(function (el) { el.remove(); });
+          foldersEmpty.style.display = "";
+          summary.classList.remove("show");
+          renderFiles();
+          idleTerminal();
+          runBtn.disabled = false;
+          runBtn.textContent = "▶ Organizar";
+          resetBtn.disabled = true;
+        }
+
+        /* ---------- Modo ---------- */
+        function setMode(m) {
+          if (running) return;
+          mode = m;
+          modeTypeBtn.setAttribute("aria-pressed", m === "tipo" ? "true" : "false");
+          modeDateBtn.setAttribute("aria-pressed", m === "data" ? "true" : "false");
+          modeHint.textContent = m === "tipo"
+            ? "Agrupa pela extensão do arquivo: imagens, documentos, planilhas, vídeos, áudios e assim por diante."
+            : "Agrupa pelo mês da última modificação de cada arquivo: novembro de 2025, dezembro de 2025, janeiro de 2026…";
+          if (organized) reset();
+        }
+
+        modeTypeBtn.addEventListener("click", function () { setMode("tipo"); });
+        modeDateBtn.addEventListener("click", function () { setMode("data"); });
+        runBtn.addEventListener("click", organize);
+        resetBtn.addEventListener("click", reset);
+
+        renderFiles();
+        idleTerminal();
+      })();
+    </script>
+  </body>
+</html>
